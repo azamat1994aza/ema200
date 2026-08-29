@@ -1,0 +1,29 @@
+name: EMA200 screener
+
+on:
+  schedule:
+    # 22:00 UTC on weekdays (Mon-Fri) — after the US cash session close.
+    - cron: "0 22 * * 1-5"
+  workflow_dispatch: {}   # allow manual run from the Actions tab
+
+jobs:
+  screen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install pandas
+
+      - name: Run screener
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT: "449193538"
+          PROXIMITY: "0.01"
+          RSI_MAX: "50"
+          RSI_FILTER: "1"
+        run: python screener.py
